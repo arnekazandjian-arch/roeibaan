@@ -1,9 +1,9 @@
-# Roeibaan
+# KSports Roeien
 
 Roeitrainingen maken en roeien op een Woodrower (of een andere roeier met bluetooth FTMS).
 
-- Computer: dubbelklik `index.html` en open in Chrome of Edge.
-- Android: zet `index.html` op een https-adres (bv. GitHub Pages) en open dat in Chrome.
+- Computer: download alles en dubbelklik `index.html` en open in Chrome of Edge.
+- Android: zet `index.html` en de map `stijl` op een https-adres (bv. GitHub Pages) en open dat in Chrome.
 - iPhone: zelfde https-adres, in de app Bluefy (Safari kan geen bluetooth).
 
 Testen: `node test.js` (heeft Playwright nodig).

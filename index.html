@@ -1,41 +1,47 @@
 <!DOCTYPE html>
 <html lang="nl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#0b5563">
-<title>Roeibaan</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Barlow:wght@400;500;600&display=swap">
+<meta name="theme-color" content="#0d0d0c">
+<title>KSports Roeien</title>
+<link rel="icon" href="stijl/icoon.png"><link rel="apple-touch-icon" href="stijl/icoon.png">
 <style>
-:root{color-scheme:dark;--water:#0b5563;--deep:#073f4a;--lane:#137286;--foam:#eef8f7;--soft:#b9dcdc;--ash:#e3bb85;--buoy:#ff5a4d}
+/* KSports-stijl, zelfde waarden als de klantenapp op ksports.be */
+@font-face{font-family:Bri;src:url(stijl/bricolage-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Bri;src:url(stijl/bricolage-600.woff2) format("woff2");font-weight:500 700;font-display:swap}
+@font-face{font-family:Bri;src:url(stijl/bricolage-800.woff2) format("woff2");font-weight:800;font-display:swap}
+:root{color-scheme:dark;--ink:#0d0d0c;--creme:#efe9df;--soft:#a8a196;--glas:rgba(255,255,255,.045);--lijn:rgba(255,255,255,.11);--baan:#1c1b19;--blok:#4a4540;--boei:#d9a476;--fout:#e0705f}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;background:var(--water);color:var(--foam);font:17px/1.5 Barlow,system-ui,sans-serif;min-height:100dvh;display:flex;flex-direction:column}
-h1,h2,.num{font-family:"Barlow Condensed",Barlow,"Arial Narrow",sans-serif;font-weight:600;line-height:1.05;margin:0}
-h1{font-size:30px}h2{font-size:26px}
+body{margin:0;background:radial-gradient(ellipse 90% 45% at 50% -5%,#3a3632 0%,#1a1816 45%,#0d0d0c 80%) fixed,var(--ink);color:var(--creme);font:17px/1.5 Bri,system-ui,sans-serif;min-height:100dvh;display:flex;flex-direction:column}
+h1,h2,.num{font-weight:800;line-height:1.05;letter-spacing:-.04em;margin:0}
+h1{font-size:34px}h2{font-size:26px}
 .wrap{width:100%;max-width:1000px;margin:auto;padding:0 20px}
-header .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding-block:16px}
+header .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;padding-block:14px}
+header img{width:48px;height:48px;filter:invert(1)}
 header h1{margin-right:auto}
-button,input,select{font:inherit;font-size:17px;min-height:46px;border-radius:8px;border:0}
-button{padding:0 18px;background:var(--deep);color:var(--foam);font-weight:600;cursor:pointer}
-button.main{background:var(--ash);color:#2b1c07}
-button.quiet{background:none;text-decoration:underline;text-underline-offset:4px;padding:0 8px;font-weight:500}
+button,input,select{font:inherit;font-size:16px;min-height:46px}
+button{padding:0 20px;border-radius:99px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:var(--creme);font-weight:600;cursor:pointer}
+button.main{background:var(--creme);border-color:var(--creme);color:#141312}
+button.quiet{background:none;border-color:transparent;text-decoration:underline;text-underline-offset:5px;padding:0 8px}
 button:disabled{opacity:.5;cursor:default}
-:focus-visible{outline:3px solid #fff;outline-offset:2px}
-input,select{background:var(--foam);color:#06323b;padding:0 10px;width:100%}
-input:invalid{outline:3px solid var(--buoy)}
+:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+input,select{background:#22211f;color:var(--creme);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:0 12px;width:100%}
+input:invalid{border-color:var(--fout);outline:1px solid var(--fout)}
 label{display:block;font-size:15px;color:var(--soft)}
-#note{background:var(--foam);color:#06323b;padding:12px 0}
+#note{background:#2a2825;border-bottom:1px solid var(--lijn);padding:12px 0}
 section{padding-block:28px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 
 /* De baan: blokken op schaal, boeienlijnen boven en onder */
-.course{position:relative;background:var(--lane);height:170px;overflow:hidden}
-.course::before,.course::after{content:"";position:absolute;inset-inline:0;height:10px;z-index:1;background:radial-gradient(circle at 5px 5px,var(--buoy) 4px,#0000 4.6px) 0 0/34px 10px repeat-x}
+.course{position:relative;background:var(--baan);height:170px;overflow:hidden}
+.course::before,.course::after{content:"";position:absolute;inset-inline:0;height:10px;z-index:1;background:radial-gradient(circle at 5px 5px,var(--boei) 3.4px,#0000 4px) 0 0/34px 10px repeat-x}
 .course::before{top:12px}.course::after{bottom:12px}
 .bars{position:absolute;inset:0;display:flex;align-items:center;gap:3px}
-.bars i{background:var(--deep);display:block;height:calc(20px + var(--r)*5.5px)}
+.bars i{background:var(--blok);border-radius:4px;display:block;height:calc(20px + var(--r)*5.5px)}
 .bars i.rest{background:none}
-.mini{height:44px;width:200px;background:var(--lane);position:relative;flex:none}
-.mini .bars i{height:calc(6px + var(--r)*2.4px)}
+#prev,.mini{border-radius:12px;overflow:hidden}
+.mini{height:44px;width:180px;background:var(--baan);position:relative;flex:none}
+.mini .bars i{height:calc(6px + var(--r)*2.2px);border-radius:2px}
 .boat{position:absolute;top:50%;left:0;width:190px;margin:-55px 0 0 -178px;z-index:2;transition:left .3s linear}
 .oar{animation:oar var(--beat,2.6s) infinite cubic-bezier(.4,0,.5,1)}
 .oar.b{animation-name:oarb}
@@ -44,25 +50,26 @@ section{padding-block:28px}
 @keyframes oarb{0%,100%{transform:rotate(28deg)}38%{transform:rotate(-30deg)}}
 @media(prefers-reduced-motion:reduce){.oar{animation:none}.boat{transition:none}}
 
-ul{list-style:none;margin:16px 0 0;padding:0}
-#list li{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:16px 0;border-top:1px solid var(--lane)}
-#list .txt{flex:1 1 220px}#list b{font-size:20px}
-.txt span{display:block;color:var(--soft)}
+ul{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:12px}
+li{background:var(--glas);border:1px solid rgba(255,255,255,.09);border-radius:18px;padding:16px 18px}
+#list li{display:flex;flex-wrap:wrap;align-items:center;gap:12px 14px}
+#list .txt{flex:1 1 220px}#list b{font-size:19px;font-weight:600}
+.txt span{display:block;color:var(--soft);font-size:16px}
 @media(max-width:600px){#list .txt{flex-basis:100%;order:-1}#list .mini{flex:1}}
-#log li{padding:12px 0;border-top:1px solid var(--lane)}
 #log summary{cursor:pointer;min-height:32px}
 
-.blk{border:0;border-top:1px solid var(--lane);margin:0;padding:18px 0;display:grid;gap:12px;grid-template-columns:repeat(6,1fr) auto;align-items:end}
-@media(max-width:760px){.blk{grid-template-columns:repeat(2,1fr)}}
+.blk{background:var(--glas);border:1px solid rgba(255,255,255,.09);border-radius:18px;margin:0 0 12px;padding:18px;display:grid;gap:12px;grid-template-columns:repeat(6,1fr) auto;align-items:end}
+@media(max-width:860px){.blk{grid-template-columns:repeat(2,1fr)}}
 
 #row{flex:1;display:flex;flex-direction:column}
-#row.rest{background:var(--foam);color:#06323b;--soft:#2f6670}
+#row.rest{background:var(--creme);color:#141312;--soft:#675d4d}
 #row .body{flex:1;display:flex;flex-direction:column;justify-content:center;padding-block:16px;gap:20px;width:100%}
-#left{font-size:clamp(110px,31vw,300px);line-height:.82;font-variant-numeric:tabular-nums}
+#left{font-size:clamp(96px,27vw,270px);line-height:.85;letter-spacing:-.01em;font-variant-numeric:tabular-nums;white-space:nowrap}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.stats .num{font-size:clamp(46px,11vw,92px);font-variant-numeric:tabular-nums}
+.stats .num{letter-spacing:-.01em;font-size:clamp(40px,10vw,84px);font-variant-numeric:tabular-nums}
 .stats small{font-size:16px;color:var(--soft);display:block}
-#row.rest button:not(.main){color:var(--foam)}
+#row.rest button{border-color:#141312;color:#141312}
+#row.rest button.main{background:#141312;color:var(--creme)}
 #hint{font-size:20px;min-height:30px}
 </style></head><body>
 
@@ -70,7 +77,7 @@ ul{list-style:none;margin:16px 0 0;padding:0}
 <div class="wrap" id="copybar" style="padding-top:16px" hidden><button id="copy" class="main">Kopieer link</button></div>
 
 <main id="home">
-  <header><div class="wrap"><h1>Roeibaan</h1><button id="demo" class="quiet">Demo zonder roeier</button><button id="all" hidden>Toon alle toestellen</button><button id="connect" class="main">Verbind roeier</button></div></header>
+  <header><div class="wrap"><img src="stijl/logo.png" alt="KSports"><h1>Roeien</h1><button id="demo" class="quiet">Demo zonder roeier</button><button id="all" hidden>Toon alle toestellen</button><button id="connect" class="main">Verbind roeier</button></div></header>
   <div class="course still" id="hero"></div>
   <div class="wrap">
     <section><div class="row"><h2 style="margin-right:auto">Trainingen</h2><button id="new">Nieuwe training</button></div><ul id="list"></ul></section>
@@ -305,8 +312,8 @@ setInterval(()=>{
 },200)
 
 // ---------- Schermen ----------
-const oar=(y,b)=>`<g class="oar ${b}" style="transform-origin:92px ${y}px"><path d="M92 ${y}V${b?100:10}" stroke="#eef8f7" stroke-width="3"/><path d="M92 ${b?88:22}v${b?16:-16}" stroke="#ff5a4d" stroke-width="9"/></g>`
-const BOAT=`<svg class="boat" viewBox="0 0 190 110" aria-hidden="true">${oar(48,'')}${oar(62,'b')}<path d="M2 55Q60 40 100 43T188 55Q140 67 100 67T2 55Z" fill="#e3bb85"/><path d="M62 55q30-8 62 0q-32 8-62 0" fill="#7a4f1f"/><circle cx="92" cy="55" r="8" fill="#eef8f7"/></svg>`
+const oar=(y,b)=>`<g class="oar ${b}" style="transform-origin:92px ${y}px"><path d="M92 ${y}V${b?100:10}" stroke="#9d968b" stroke-width="3"/><path d="M92 ${b?88:22}v${b?16:-16}" stroke="#efe9df" stroke-width="9"/></g>`
+const BOAT=`<svg class="boat" viewBox="0 0 190 110" aria-hidden="true">${oar(48,'')}${oar(62,'b')}<path d="M2 55Q60 40 100 43T188 55Q140 67 100 67T2 55Z" fill="#efe9df"/><path d="M62 55q30-8 62 0q-32 8-62 0" fill="#0d0d0c"/><circle cx="92" cy="55" r="8" fill="#d9a476"/></svg>`
 const bars=st=>`<div class="bars">${st.map(s=>`<i class="${s.kind}" style="flex:${secs(s)} 0 0;--r:${s.res}"></i>`).join('')}</div>`
 function view(id){for(const v of ['home','edit','row'])$(v).hidden=v!==id;if(id==='home')home();draw();scrollTo(0,0)}
 function home(){
