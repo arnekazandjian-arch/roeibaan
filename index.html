@@ -69,7 +69,7 @@ ul{list-style:none;margin:16px 0 0;padding:0}
 <div id="note" role="status" hidden><div class="wrap"></div></div>
 
 <main id="home">
-  <header><div class="wrap"><h1>Roeibaan</h1><button id="demo" class="quiet">Demo zonder roeier</button><button id="connect" class="main">Verbind roeier</button></div></header>
+  <header><div class="wrap"><h1>Roeibaan</h1><button id="demo" class="quiet">Demo zonder roeier</button><button id="all" hidden>Toon alle toestellen</button><button id="connect" class="main">Verbind roeier</button></div></header>
   <div class="course still" id="hero"></div>
   <div class="wrap">
     <section><div class="row"><h2 style="margin-right:auto">Trainingen</h2><button id="new">Nieuwe training</button></div><ul id="list"></ul></section>
@@ -166,15 +166,22 @@ function onData(v){
   if(S?.state==='wait'&&(stroke||dm))go()
   if(dm)advance(0,dm)
 }
-async function connect(){
+async function connect(all){
   if(!navigator.bluetooth)return note('Deze browser kan geen bluetooth gebruiken. Open deze pagina in Chrome of Edge op een computer of Android-toestel, of in de app Bluefy op een iPhone. Het adres moet met https beginnen of een bestand op je computer zijn.')
   $('connect').disabled=true
+  let step='toestel kiezen'
   try{
     if(!device){
-      device=await navigator.bluetooth.requestDevice({filters:[{services:[0x1826]},{namePrefix:'DOMYOS'},{namePrefix:'Domyos'}],optionalServices:[0x1826]})
+      device=await navigator.bluetooth.requestDevice(all===true?{acceptAllDevices:true,optionalServices:[0x1826]}:{filters:[{services:[0x1826]},{namePrefix:'DOMYOS'},{namePrefix:'Domyos'}],optionalServices:[0x1826]})
       device.addEventListener('gattserverdisconnected',lost)
     }
-    const s=await(await device.gatt.connect()).getPrimaryService(0x1826)
+    step='verbinden met '+(device.name||'toestel')
+    note('Bezig met '+step+'…')
+    let g
+    try{g=await device.gatt.connect()}catch{await new Promise(r=>setTimeout(r,1000));g=await device.gatt.connect()} // eerste poging mislukt vaak als de roeier net wakker wordt
+    step='roeidienst zoeken op '+(device.name||'toestel')
+    const s=await g.getPrimaryService(0x1826)
+    step='roeigegevens openen'
     const data=await s.getCharacteristic(0x2AD1)
     last={}
     data.addEventListener('characteristicvaluechanged',e=>onData(e.target.value))
@@ -185,13 +192,14 @@ async function connect(){
       await c.startNotifications()
       ctrl=c
     }catch{note('Verbonden, maar de weerstand is niet te bedienen vanuit de app.')}
-    clearInterval(demo);demo=0;linked=true
+    clearInterval(demo);demo=0;linked=true;$('all').hidden=true
     if(ctrl)note('')
     if(S){setRes(S.steps[S.i].res)}
   }catch(e){
     const picked=device;device=null
     if(picked?.gatt.connected)picked.gatt.disconnect()
-    if(e.name!=='NotFoundError')note('Verbinden lukt niet. Trek aan de greep zodat de console aangaat, sluit andere roei-apps en probeer opnieuw.')
+    $('all').hidden=false
+    note((picked?'Verbinden lukt niet.':'Geen toestel gekozen. Staat je roeier niet in de lijst? Tik op Toon alle toestellen.')+` Trek aan de greep zodat de console aangaat en sluit andere roei-apps. (Fout bij ${step}: ${e?.name||''} ${e?.message||e})`)
   }
   $('connect').disabled=false;status();draw()
 }
@@ -342,7 +350,7 @@ $('cancel').onclick=()=>view('home')
 $('del').onclick=()=>{if(confirm(`"${editing.name}" verwijderen?`)){db.workouts=db.workouts.filter(w=>w.id!==editing.id);save();view('home')}}
 $('new').onclick=()=>openEdit()
 $('list').onclick=e=>{const d=e.target.dataset,f=id=>db.workouts.find(w=>w.id===id);if(d.edit)openEdit(f(d.edit));if(d.start)begin(f(d.start))}
-$('connect').onclick=connect;$('demo').onclick=toggleDemo
+$('connect').onclick=()=>connect();$('all').onclick=()=>connect(true);$('demo').onclick=toggleDemo
 $('pause').onclick=()=>{if(S.state==='run')S.state='pause';else if(!linked&&!demo)return connect();else go();draw()}
 $('skip').onclick=()=>next()
 $('stop').onclick=finish
