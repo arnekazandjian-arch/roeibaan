@@ -144,6 +144,7 @@ function parseRower(v){
   if(f&32)o.watt=s16()
   return o // de rest (gemiddelden, calorieën, hartslag) gebruiken we niet
 }
+const uuid=x=>`0000${x}-0000-1000-8000-00805f9b34fb`,FTMS=uuid('1826') // voluit, voor Bluefy
 let device,ctrl,queue=Promise.resolve(),demo=0,linked=false
 let live={spm:0,split:0,watt:0},last={},strokeAt=0
 
@@ -172,7 +173,7 @@ async function connect(all){
   let step='toestel kiezen'
   try{
     if(!device){
-      device=await navigator.bluetooth.requestDevice(all===true?{acceptAllDevices:true,optionalServices:[0x1826]}:{filters:[{services:[0x1826]},{namePrefix:'DOMYOS'},{namePrefix:'Domyos'}],optionalServices:[0x1826]})
+      device=await navigator.bluetooth.requestDevice(all===true?{acceptAllDevices:true,optionalServices:[FTMS]}:{filters:[{services:[FTMS]},{namePrefix:'DOMYOS'},{namePrefix:'Domyos'}],optionalServices:[FTMS]})
       device.addEventListener('gattserverdisconnected',lost)
     }
     step='verbinden met '+(device.name||'toestel')
@@ -180,14 +181,14 @@ async function connect(all){
     let g
     try{g=await device.gatt.connect()}catch{await new Promise(r=>setTimeout(r,1000));g=await device.gatt.connect()} // eerste poging mislukt vaak als de roeier net wakker wordt
     step='roeidienst zoeken op '+(device.name||'toestel')
-    const s=await g.getPrimaryService(0x1826)
+    const s=await g.getPrimaryService(FTMS)
     step='roeigegevens openen'
-    const data=await s.getCharacteristic(0x2AD1)
+    const data=await s.getCharacteristic(uuid('2ad1'))
     last={}
     data.addEventListener('characteristicvaluechanged',e=>onData(e.target.value))
     await data.startNotifications()
     try{
-      const c=await s.getCharacteristic(0x2AD9)
+      const c=await s.getCharacteristic(uuid('2ad9'))
       c.addEventListener('characteristicvaluechanged',e=>{const r=e.target.value;if(r.byteLength>2&&r.getUint8(1)===4&&r.getUint8(2)!==1)note('De roeier weigerde de weerstand. Stel die zelf in.')})
       await c.startNotifications()
       ctrl=c
@@ -199,7 +200,7 @@ async function connect(all){
     const picked=device;device=null
     if(picked?.gatt.connected)picked.gatt.disconnect()
     $('all').hidden=false
-    note((picked?'Verbinden lukt niet.':'Geen toestel gekozen. Staat je roeier niet in de lijst? Tik op Toon alle toestellen.')+` Trek aan de greep zodat de console aangaat en sluit andere roei-apps. (Fout bij ${step}: ${e?.name||''} ${e?.message||e})`)
+    note((picked?'Verbinden lukt niet.':'Geen toestel gekozen, of bluetooth staat uit. Staat je roeier niet in de lijst? Tik op Toon alle toestellen.')+` Trek aan de greep zodat de console aangaat en sluit andere roei-apps. (Fout bij ${step}: ${e?.name||''} ${e?.message||e})`)
   }
   $('connect').disabled=false;status();draw()
 }

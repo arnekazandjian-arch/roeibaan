@@ -6,7 +6,7 @@ const {chromium}=require('playwright'),assert=require('assert')
   await p.addInitScript(()=>{
     const ch=()=>Object.assign(new EventTarget(),{startNotifications:async()=>{},writeValueWithResponse:async v=>{sent.push([...v])}})
     window.sent=[];window.data=ch();window.ctl=ch()
-    const dev=Object.assign(new EventTarget(),{gatt:{connected:true,connect:async()=>({getPrimaryService:async()=>({getCharacteristic:async u=>u===0x2AD1?data:ctl})})}})
+    const dev=Object.assign(new EventTarget(),{gatt:{connected:true,connect:async()=>({getPrimaryService:async()=>({getCharacteristic:async u=>u==='00002ad1-0000-1000-8000-00805f9b34fb'?data:ctl})})}})
     window.dev=dev
     Object.defineProperty(navigator,'bluetooth',{value:{requestDevice:async()=>dev}})
     // spm 24, slagen, afstand, tempo 125 s, 180 W
