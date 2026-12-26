@@ -67,6 +67,7 @@ ul{list-style:none;margin:16px 0 0;padding:0}
 </style></head><body>
 
 <div id="note" role="status" hidden><div class="wrap"></div></div>
+<div class="wrap" id="copybar" style="padding-top:16px" hidden><button id="copy" class="main">Kopieer link</button></div>
 
 <main id="home">
   <header><div class="wrap"><h1>Roeibaan</h1><button id="demo" class="quiet">Demo zonder roeier</button><button id="all" hidden>Toon alle toestellen</button><button id="connect" class="main">Verbind roeier</button></div></header>
@@ -82,7 +83,7 @@ ul{list-style:none;margin:16px 0 0;padding:0}
   <div id="prev" class="course still" style="height:120px"></div>
   <p id="total"></p><div id="blocks"></div>
   <p class="row"><button type="button" id="add">Blok toevoegen</button></p>
-  <section class="row"><button class="main">Bewaar training</button><button type="button" class="quiet" id="cancel">Annuleer</button><button type="button" class="quiet" id="del">Verwijder training</button></section>
+  <section class="row"><button class="main">Bewaar training</button><button type="button" class="quiet" id="cancel">Annuleer</button><button type="button" class="quiet" id="share">Kopieer deellink</button><button type="button" class="quiet" id="del">Verwijder training</button></section>
 </form></main>
 
 <main id="row" hidden>
@@ -130,6 +131,35 @@ let db={workouts:[
   {id:'pir',name:'Tempowissels',blocks:[B(1,'s',300,20,4,0),B(5,'s',120,24,7,60),B(5,'s',60,28,9,60),B(1,'s',240,18,3,0)]}],log:[]}
 try{db=JSON.parse(localStorage.roeibaan)}catch{}
 function save(){try{localStorage.roeibaan=JSON.stringify(db)}catch{note('Bewaren lukt niet: deze browser blokkeert opslag.')}}
+
+// ---------- Delen: #6m500.26.8.90_1s300.18.3.0/Naam = blokken als herhaal, soort, hoeveelheid, tempo, weerstand, rust ----------
+const link=w=>location.href.split('#')[0]+'#'+w.blocks.map(b=>`${b.reps}${b.unit}${b.amount}.${b.spm}.${b.res}.${b.rest}`).join('_')+'/'+encodeURIComponent(w.name).replace(/[()'*!~]/g,c=>'%'+c.charCodeAt(0).toString(16))
+function parseLink(hash){
+  const [,list,name]=hash.match(/^#([\dsm._]+)\/(.+)$/)||[]
+  if(!list)return null
+  const blocks=list.split('_').map(x=>{
+    const m=x.match(/^(\d+)([sm])(\d+)\.(\d+)\.(\d+)\.(\d+)$/)
+    if(!m)return null
+    const b=B(+m[1],m[2],+m[3],+m[4],+m[5],+m[6]),ok=(v,a,z)=>v>=a&&v<=z
+    return ok(b.reps,1,50)&&ok(b.amount,1,b.unit==='m'?50000:14400)&&(!b.spm||ok(b.spm,10,50))&&ok(b.res,1,15)&&ok(b.rest,0,3600)?b:null
+  })
+  if(blocks.length>50||blocks.includes(null))return null
+  try{return{name:decodeURIComponent(name).slice(0,60),blocks}}catch{return null}
+}
+async function copy(url){try{await navigator.clipboard.writeText(url);note('Link gekopieerd.')}catch{prompt('Kopieer deze link:',url)}}
+function receive(){
+  if(S||location.hash.length<2)return
+  const w=parseLink(location.hash)
+  if(!w)return note('Deze trainingslink klopt niet. Vraag een nieuwe link.')
+  if(!navigator.bluetooth){
+    $('copybar').hidden=false
+    return note(`"${w.name}" staat klaar, maar deze browser kan niet met de roeier verbinden. Kopieer de link en open hem op een iPhone in de app Bluefy, op Android of een computer in Chrome.`)
+  }
+  const same=x=>x.name===w.name&&JSON.stringify(x.blocks)===JSON.stringify(w.blocks),old=db.workouts.find(same)
+  db.workouts=[old||{id:Date.now().toString(36),...w},...db.workouts.filter(x=>x!==old)]
+  save();history.replaceState(null,'',location.pathname+location.search)
+  view('home');note(`"${w.name}" staat bovenaan je trainingen. Verbind je roeier en tik op Start.`)
+}
 
 // ---------- Bluetooth: FTMS (service 0x1826) ----------
 // Rower Data 0x2AD1. Velden staan alleen in het pakket als hun vlag aan staat; bit 0 is omgekeerd.
@@ -349,11 +379,13 @@ $('add').onclick=()=>{editing.blocks.push({...editing.blocks.at(-1)});drawBlocks
 $('form').onsubmit=e=>{e.preventDefault();editing.name=$('name').value.trim()||'Training';const i=db.workouts.findIndex(w=>w.id===editing.id);if(i<0)db.workouts.push(editing);else db.workouts[i]=editing;save();view('home')}
 $('cancel').onclick=()=>view('home')
 $('del').onclick=()=>{if(confirm(`"${editing.name}" verwijderen?`)){db.workouts=db.workouts.filter(w=>w.id!==editing.id);save();view('home')}}
+$('share').onclick=()=>copy(link({...editing,name:$('name').value.trim()||'Training'}));$('copy').onclick=()=>copy(location.href)
+addEventListener('hashchange',receive)
 $('new').onclick=()=>openEdit()
 $('list').onclick=e=>{const d=e.target.dataset,f=id=>db.workouts.find(w=>w.id===id);if(d.edit)openEdit(f(d.edit));if(d.start)begin(f(d.start))}
 $('connect').onclick=()=>connect();$('all').onclick=()=>connect(true);$('demo').onclick=toggleDemo
 $('pause').onclick=()=>{if(S.state==='run')S.state='pause';else if(!linked&&!demo)return connect();else go();draw()}
 $('skip').onclick=()=>next()
 $('stop').onclick=finish
-status();home()
+status();home();receive()
 </script></body></html>

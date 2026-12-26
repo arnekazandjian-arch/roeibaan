@@ -43,6 +43,17 @@ const {chromium}=require('playwright'),assert=require('assert')
   await p.waitForFunction(()=>S===null,null,{timeout:5000})
   const l=await ev(()=>JSON.parse(localStorage.roeibaan).log[0]);assert.equal(l.m,200);assert.equal(l.parts.length,2)
   assert.deepEqual((await ev(()=>sent)).at(-1),[4,30])
+  // deellink: heen en terug, dubbel openen geeft één training, foute links worden geweigerd
+  const w={name:'Zoë (6/4) 100% <i>',blocks:[{reps:6,unit:'m',amount:500,spm:26,res:8,rest:90},{reps:1,unit:'s',amount:300,spm:0,res:3,rest:0}]}
+  const url=await p.evaluate(w=>link(w),w),n=await ev(()=>db.workouts.length)
+  assert.deepEqual(await p.evaluate(u=>parseLink(new URL(u).hash),url),w)
+  for(let i=0;i<2;i++){await p.evaluate(u=>{location.hash=new URL(u).hash},url);await p.waitForFunction(()=>!location.hash)}
+  assert.equal(await ev(()=>db.workouts.length),n+1);assert.equal(await ev(()=>db.workouts[0].name),w.name)
+  assert.deepEqual(await ev(()=>['#1s300.20.16.0/x','#0s300.20.5.0/x','#1s300.20.5/x','#1s300.20.5.0/%','#x'].map(parseLink)),[null,null,null,null,null])
+  // browser zonder bluetooth: uitleg en kopieerknop
+  const q=await b.newPage();q.on('pageerror',e=>errs.push(e.message))
+  await q.addInitScript(()=>Object.defineProperty(navigator,'bluetooth',{value:undefined}))
+  await q.goto(url);assert.match(await q.textContent('#note'),/Bluefy/);assert.equal(await q.isVisible('#copy'),true)
   assert.deepEqual(errs,[])
   await b.close();console.log('ok')
 })().catch(e=>{console.error(e);process.exit(1)})
